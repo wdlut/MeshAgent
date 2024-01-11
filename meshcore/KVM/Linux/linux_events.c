@@ -276,40 +276,38 @@ void KeyActionUnicode_UNMAP_ALL(Display *display)
 	}
 	g_keyboardMapIndex = 0;
 }
+
 void KeyActionUnicode(uint16_t unicode, int up, Display *display)
 {
 	if (change_display) { return; }
 
-	if (up == 0)
-	{
-		int exists = 0;
-		int mapping = 0;
+	int exists = 0;
+	int mapping = 0;
 
-		// Check if a primary mapping already exists
-		mapping = kvm_keyboard_map_unicode_key(display, unicode, &exists);
+	// Check if a primary mapping already exists
+	mapping = kvm_keyboard_map_unicode_key(display, unicode, &exists);
+	if (exists == 0)
+	{
+		if (g_keyboardMap[g_keyboardMapIndex] != 0)
+		{
+			mapping = g_keyboardMap[g_keyboardMapIndex] = kvm_keyboard_update_map_unicode_key(display, unicode, g_keyboardMap[g_keyboardMapIndex]);	// Create a key mapping on an unmapped key
+		}
+		else
+		{
+			mapping = g_keyboardMap[g_keyboardMapIndex] = kvm_keyboard_map_unicode_key(display, unicode, NULL);	// Create a key mapping on an unmapped key
+		}
+	}
+	if (mapping > 0)
+	{
+		x11tst_exports->XTestFakeKeyEvent(display, mapping, (up==0), 0);
+		x11tst_exports->XTestFakeKeyEvent(display, mapping, 0, 15);
+		x11tst_exports->XFlush(display);
+		
 		if (exists == 0)
 		{
-			if (g_keyboardMap[g_keyboardMapIndex] != 0)
+			if (++g_keyboardMapIndex >= g_keyboardMapCount)
 			{
-				mapping = g_keyboardMap[g_keyboardMapIndex] = kvm_keyboard_update_map_unicode_key(display, unicode, g_keyboardMap[g_keyboardMapIndex]);	// Create a key mapping on an unmapped key
-			}
-			else
-			{
-				mapping = g_keyboardMap[g_keyboardMapIndex] = kvm_keyboard_map_unicode_key(display, unicode, NULL);	// Create a key mapping on an unmapped key
-			}
-		}
-		if (mapping > 0)
-		{
-			x11tst_exports->XTestFakeKeyEvent(display, mapping, 1, 0);
-			x11tst_exports->XTestFakeKeyEvent(display, mapping, 0, 15);
-			x11tst_exports->XFlush(display);
-			
-			if (exists == 0)
-			{
-				if (++g_keyboardMapIndex >= g_keyboardMapCount)
-				{
-					g_keyboardMapIndex = 0;
-				}
+				g_keyboardMapIndex = 0;
 			}
 		}
 	}

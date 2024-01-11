@@ -331,4 +331,7 @@ ASALocalRun/
 # Klocwork
 .klocwork/
 
+# Auto-generated files
 meshagent_*
+modules_expanded/
+microscript/ILibDuktape_Commit.h

@@ -687,7 +687,7 @@ int kvm_server_inputdata(char* block, int blocklen)
 	{
 	case MNG_KVM_KEY_UNICODE: // Unicode Key
 		if (size != 7) break;
-		if (g_enableEvents && block[4] == 0)
+		if (g_enableEvents)
 		{
 			KeyActionUnicode(((((unsigned char)block[5]) << 8) + ((unsigned char)block[6])), block[4], eventdisplay);
 		}
