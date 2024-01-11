@@ -470,7 +470,7 @@ function windows_notifybar_local(title, bar_options)
 function x_notifybar_check(title)
 {
     var script = Buffer.from("require('notifybar-desktop')('" + title + "').on('close', function(){process.exit();});").toString('base64');
-    
+
     var min = require('user-sessions').minUid();
     var uid = -1;
     var self = require('user-sessions').Self();
@@ -617,14 +617,12 @@ function x_notifybar(title)
                         if (clientType == this.atom)
                         {
                             require('DescriptorEvents').removeDescriptor(fd);
-                            //require('monitor-info')._X11.XCloseDisplay(this._display);
                             ret.emit('close');
-                            //ret._windows.clear();
                             break;
                         }
                     }
                 }
-            }); 
+            });
         }
     };
     ret._promise.then(function (m)
@@ -688,5 +686,4 @@ switch(process.platform)
         module.exports = macos_messagebox;
         break;
 }
-
 
