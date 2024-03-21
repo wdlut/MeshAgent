@@ -714,6 +714,8 @@ function UserSessions()
             }
         }
 
+        /* wdlut 2024-03-21: Das Event fuehrt zu Speicherverbrauch bei jedem ssh-Log-In.
+                             Wir benoetigen die Funktion nicht.
         if (process.platform == 'linux')
         {
             if (require('fs').watch)
@@ -733,7 +735,8 @@ function UserSessions()
                     }
                 });
             }
-            
+            END wdlut */
+
             this.getUidConfig = function getUidConfig() {
                 var ret = {};
                 var cfg = require('fs').readFileSync('/etc/login.defs').toString().split('\n');
