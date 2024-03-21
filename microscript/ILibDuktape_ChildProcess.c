@@ -532,7 +532,7 @@ duk_ret_t ILibDuktape_ChildProcess_execFile(duk_context *ctx)
 #ifndef WIN32
 				if (spawnType == ILibProcessPipe_SpawnTypes_TERM)
 				{
-					duk_push_string(ctx, "xterm-256color");										// [env][xterm]
+					duk_push_string(ctx, "xterm-color");										// [env][xterm]
 					duk_put_prop_string(ctx, -2, "TERM");										// [env]
 				}
 #endif
