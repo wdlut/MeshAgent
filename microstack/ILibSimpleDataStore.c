@@ -546,17 +546,25 @@ FILE* ILibSimpleDataStore_OpenFileEx3(char* filePath, int forceTruncateIfNonZero
 		if (f == NULL) { CloseHandle(h); return(NULL); }
 	}
 #else
-	char *flag = readonly == 0 ? "rb+": "rb";
-
-	if (forceTruncateIfNonZero != 0 || (f = fopen(filePath, flag)) == NULL)
+	int openFlags = (readonly == 0 ? O_RDWR: O_RDONLY );
+	openFlags |= __O_CLOEXEC;
+    int fd;
+	if (forceTruncateIfNonZero != 0 || (fd = open(filePath, openFlags)) == -1)
 	{
 		if (created != NULL) { *created = 1; }
-		f = fopen(filePath, "wb+");
+		fd = open(filePath,  O_RDWR | __O_CLOEXEC );
 	}
-	if (f == NULL) { return NULL; } // If we failed to open the file, stop now.
-	if (readonly == 0 && flock(fileno(f), LOCK_EX | LOCK_NB) != 0) { fclose(f); return NULL; } // Request exclusive lock on this file, no blocking.
-#endif
 
+	if (fd == -1) { return NULL; } // If we failed to open the file, stop now.
+	if (readonly == 0 && flock(fd, LOCK_EX | LOCK_NB) != 0) 
+	{ 
+		close(fd); 
+		return NULL; 
+	} // Request exclusive lock on this file, no blocking.
+#endif
+	
+	char *flag = (readonly == 0 ? "rb+": "rb");
+	f = fdopen(fd, flag);
 	return f;
 }
 #define ILibSimpleDataStore_OpenFile(filePath) ILibSimpleDataStore_OpenFileEx2(filePath, 0, 0)
