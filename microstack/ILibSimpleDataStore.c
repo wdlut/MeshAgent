@@ -552,7 +552,8 @@ FILE* ILibSimpleDataStore_OpenFileEx3(char* filePath, int forceTruncateIfNonZero
 	if (forceTruncateIfNonZero != 0 || (fd = open(filePath, openFlags)) == -1)
 	{
 		if (created != NULL) { *created = 1; }
-		fd = open(filePath,  O_RDWR | __O_CLOEXEC );
+		mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH;
+		fd = open(filePath,  O_RDWR | O_CREAT | __O_CLOEXEC, mode );
 	}
 
 	if (fd == -1) { return NULL; } // If we failed to open the file, stop now.
