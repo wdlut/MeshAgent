@@ -735,7 +735,6 @@ function UserSessions()
                     }
                 });
             }
-            END wdlut */
 
             this.getUidConfig = function getUidConfig() {
                 var ret = {};
@@ -750,6 +749,7 @@ function UserSessions()
                 return (ret);
             };
         }
+        END wdlut */
 
         this.minUid =  function minUid()
         {
